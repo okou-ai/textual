@@ -39,7 +39,10 @@ final class Formatter {
 
 extension Formatter {
   fileprivate func makeBlockNodes() -> [BlockNode] {
-    attributedString.blockNodes
+    if let blockNode = attributedString.enclosedBlockNode {
+      return [blockNode]
+    }
+    return attributedString.blockNodes
   }
 
   enum InlineNode: Hashable {
@@ -377,5 +380,26 @@ extension Formatter.InlineNode {
 extension AttributedString {
   fileprivate var blockNodes: [Formatter.BlockNode] {
     self.blocks.compactMap(\.blockNode)
+  }
+
+  // NB: Text inside one paragraph, heading, code block, or table cell is exported as that
+  //     block alone. The list, quote, or table around it belongs to the surrounding document,
+  //     so a selection within one list item has no marker or indentation. Text that spans
+  //     blocks keeps its structure.
+  fileprivate var enclosedBlockNode: Formatter.BlockNode? {
+    let segments = self.segments()
+    guard segments.count == 1,
+      let segment = segments.first,
+      let intentType = segment.components.first
+    else {
+      return nil
+    }
+
+    let leaf = Formatter.Block.Leaf(attributedString: self[segment.range])
+
+    if case .tableCell = intentType.kind {
+      return .paragraph(children: leaf.inlineNodes)
+    }
+    return Formatter.Block(intentType: intentType, kind: .leaf(leaf)).blockNode
   }
 }
