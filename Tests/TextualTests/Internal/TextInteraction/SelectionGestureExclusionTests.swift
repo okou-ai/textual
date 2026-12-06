@@ -109,11 +109,11 @@
     }
 
     private static func overlays(in view: UIView) -> [UITextInteractionView] {
-      var overlays = view.subviews.flatMap { overlays(in: $0) }
-      if let overlay = view as? UITextInteractionView {
-        overlays.insert(overlay, at: 0)
+      let nested = view.subviews.flatMap { Self.overlays(in: $0) }
+      guard let overlay = view as? UITextInteractionView else {
+        return nested
       }
-      return overlays
+      return [overlay] + nested
     }
   }
 
