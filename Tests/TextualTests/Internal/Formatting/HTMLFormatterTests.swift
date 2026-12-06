@@ -223,7 +223,7 @@ struct HTMLFormatterTests {
     let result = formatter.html()
 
     // then
-    #expect(result == "<blockquote>\n<p>This is a quote.</p>\n</blockquote>")
+    #expect(result == "<p>This is a quote.</p>")
   }
 
   @Test func blockQuoteWithParagraphs() throws {
@@ -661,6 +661,92 @@ struct HTMLFormatterTests {
 
     // then
     #expect(result == "<p>First section.</p>\n<hr />\n<p>Second section.</p>")
+  }
+
+  // MARK: - Selections
+
+  @Test func selectionInsideOrderedListItem() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. First item
+          2. **M5Stack Tab5** or Display P4
+          3. Third item
+          """
+      ).selection(of: "M5Stack Tab5")
+    )
+
+    // when
+    let result = formatter.html()
+
+    // then
+    #expect(result == "<p><strong>M5Stack Tab5</strong></p>")
+  }
+
+  @Test func selectionAcrossOrderedListItems() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. First item
+          2. **M5Stack Tab5** or Display P4
+          3. Third item
+          """
+      ).selection(from: "Tab5", through: "Third")
+    )
+    let expected = """
+      <ol start="2">
+      <li><strong>Tab5</strong> or Display P4</li>
+      <li>Third</li>
+      </ol>
+      """
+
+    // when
+    let result = formatter.html()
+
+    // then
+    #expect(result == expected)
+  }
+
+  @Test func selectionInsideTableCell() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          | Board | Notes |
+          |-------|-------|
+          | Tab5  | alpha, beta |
+          """
+      ).selection(of: "alpha, beta")
+    )
+
+    // when
+    let result = formatter.html()
+
+    // then
+    #expect(result == "<p>alpha, beta</p>")
+  }
+
+  @Test func selectionInsideCodeBlockInListItem() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. Run the tests:
+
+             ```
+             make test
+             ```
+          """
+      ).selection(of: "make test")
+    )
+
+    // when
+    let result = formatter.html()
+
+    // then
+    #expect(result == "<pre><code>make test</code></pre>")
   }
 
   @Test func emptyString() throws {

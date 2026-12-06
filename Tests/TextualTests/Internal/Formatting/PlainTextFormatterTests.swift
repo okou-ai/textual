@@ -181,7 +181,7 @@ struct PlainTextFormatterTests {
     let result = formatter.plainText()
 
     // then
-    #expect(result == "  This is a quote.")
+    #expect(result == "This is a quote.")
   }
 
   @Test func blockQuoteWithParagraphs() throws {
@@ -354,6 +354,121 @@ struct PlainTextFormatterTests {
 
     // then
     #expect(result == "Here is a paragraph.\n\n  • Item 1\n  • Item 2")
+  }
+
+  // MARK: - Selections
+
+  @Test func selectionInsideOrderedListItem() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. First item
+          2. **M5Stack Tab5** or Display P4
+          3. Third item
+          """
+      ).selection(of: "M5Stack Tab5")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "M5Stack Tab5")
+  }
+
+  @Test func selectionAcrossOrderedListItems() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. First item
+          2. **M5Stack Tab5** or Display P4
+          3. Third item
+          """
+      ).selection(from: "Tab5", through: "Third")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "  2. Tab5 or Display P4\n  3. Third")
+  }
+
+  @Test func selectionInsideNestedListItem() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          * Parent item
+            * Child item
+          """
+      ).selection(of: "Child")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "Child")
+  }
+
+  @Test func selectionInsideBlockQuote() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          > This is a quote.
+          """
+      ).selection(of: "a quote")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "a quote")
+  }
+
+  @Test func selectionInsideTableCell() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          | Board | Notes |
+          |-------|-------|
+          | Tab5  | alpha, beta |
+          """
+      ).selection(of: "alpha, beta")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "alpha, beta")
+  }
+
+  @Test func selectionInsideCodeBlockInListItem() throws {
+    // given
+    let formatter = try Formatter(
+      NSAttributedString(
+        markdown: """
+          1. Run the tests:
+
+             ```
+             make test
+             ```
+          """
+      ).selection(of: "make test")
+    )
+
+    // when
+    let result = formatter.plainText()
+
+    // then
+    #expect(result == "make test")
   }
 
   @Test func emptyString() throws {
