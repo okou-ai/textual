@@ -159,6 +159,29 @@ extension TextualNamespace where Base: View {
     #endif
   }
 
+  /// Lets the view receive its own touches when text selection is enabled.
+  ///
+  /// With text selection enabled, ``InlineText`` and ``StructuredText`` place a selection
+  /// overlay above their content. The overlay receives every touch outside an ``Overflow``, so a
+  /// button in a custom style never gets tapped. Apply this modifier to such a control, for
+  /// example a copy button in a code block header, to exclude its frame from selection gestures
+  /// the way an ``Overflow`` is excluded.
+  ///
+  /// ```swift
+  /// struct CopyableCodeBlockStyle: StructuredText.CodeBlockStyle {
+  ///   func makeBody(configuration: Configuration) -> some View {
+  ///     VStack(alignment: .leading) {
+  ///       Button("Copy") { configuration.codeBlock.copyToPasteboard() }
+  ///         .textual.excludeFromSelectionGestures()
+  ///       Overflow { configuration.label }
+  ///     }
+  ///   }
+  /// }
+  /// ```
+  @MainActor public func excludeFromSelectionGestures() -> some View {
+    base.modifier(SelectionGestureExclusion())
+  }
+
   /// Sets the spacing used between table cells in ``StructuredText``.
   public func tableCellSpacing(
     horizontal: CGFloat? = nil,
