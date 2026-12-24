@@ -8,23 +8,21 @@
   @MainActor
   struct PasteboardTests {
     @Test func copyCodePreservesLiteralText() {
-      let pasteboard = UIPasteboard.general
-      let previous = pasteboard.items
-      defer { pasteboard.items = previous }
+      let pasteboard = UIPasteboard.withUniqueName()
+      defer { UIPasteboard.remove(withName: pasteboard.name) }
       let code = "请用 Okou 检索中文\n  **保留格式** <tag> 🚀"
       let content = AttributedString(code)
 
       let block = StructuredText.CodeBlockProxy(content[content.startIndex..<content.endIndex])
-      block.copyToPasteboard()
+      block.copy(to: pasteboard)
 
       #expect(pasteboard.string == code)
       #expect(!pasteboard.types.contains(UTType.html.identifier))
     }
 
     @Test func copySelectionWritesUTF8TextAndHTML() throws {
-      let pasteboard = UIPasteboard.general
-      let previous = pasteboard.items
-      defer { pasteboard.items = previous }
+      let pasteboard = UIPasteboard.withUniqueName()
+      defer { UIPasteboard.remove(withName: pasteboard.name) }
       let text = try NSAttributedString(markdown: "**请用 Okou** 🚀")
       let slice = CodableTextRunSlice(typographicBounds: .zero, characterRange: 0..<text.length)
       let run = CodableTextRun(
@@ -38,7 +36,7 @@
         model: model, exclusionRects: [], openURL: OpenURLAction { _ in .handled })
       model.selectedRange = TextRange(start: model.startPosition, end: model.endPosition)
 
-      input.copy(nil)
+      input.copy(to: pasteboard)
 
       #expect(pasteboard.string == "请用 Okou 🚀")
       let plain = pasteboard.data(forPasteboardType: UTType.utf8PlainText.identifier)

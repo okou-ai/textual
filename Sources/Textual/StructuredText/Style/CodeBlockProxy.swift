@@ -23,8 +23,14 @@ extension StructuredText {
         pasteboard.setString(formatter.plainText(), forType: .string)
         pasteboard.setString(formatter.html(), forType: .html)
       #elseif TEXTUAL_ENABLE_TEXT_SELECTION && canImport(UIKit)
-        UIPasteboard.general.string = String(content.characters)
+        copy(to: .general)
       #endif
     }
+
+    #if TEXTUAL_ENABLE_TEXT_SELECTION && canImport(UIKit)
+      func copy(to pasteboard: UIPasteboard) {
+        pasteboard.string = String(content.characters)
+      }
+    #endif
   }
 }

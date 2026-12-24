@@ -67,6 +67,10 @@
     }
 
     override func copy(_ sender: Any?) {
+      copy(to: .general)
+    }
+
+    func copy(to pasteboard: UIPasteboard) {
       guard let selectedRange = model.selectedRange else {
         return
       }
@@ -76,7 +80,7 @@
 
       // Readers can choose either representation. Declare UTF-8 in both to avoid charset guessing.
       let html = "<meta charset=\"utf-8\">" + formatter.html()
-      UIPasteboard.general.setItems(
+      pasteboard.setItems(
         [
           [
             UTType.utf8PlainText.identifier: Data(formatter.plainText().utf8),
