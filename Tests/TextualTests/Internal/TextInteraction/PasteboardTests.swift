@@ -43,8 +43,9 @@
       #expect(plain == Data("请用 Okou 🚀".utf8))
       let html = try #require(pasteboard.data(forPasteboardType: UTType.html.identifier))
       let markup = try #require(String(data: html, encoding: .utf8))
-      #expect(markup.hasPrefix("<meta charset=\"utf-8\">"))
-      #expect(markup.contains("<strong>请用 Okou</strong> 🚀"))
+      // The HTML formatter encodes non-ASCII prose as decimal character references.
+      let expectedHTML = #"<meta charset="utf-8"><p><strong>&#35831;&#29992; Okou</strong> &#128640;</p>"#
+      #expect(markup == expectedHTML)
     }
   }
 #endif
