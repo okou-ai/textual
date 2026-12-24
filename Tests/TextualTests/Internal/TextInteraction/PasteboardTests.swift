@@ -14,7 +14,8 @@
       let code = "请用 Okou 检索中文\n  **保留格式** <tag> 🚀"
       let content = AttributedString(code)
 
-      StructuredText.CodeBlockProxy(content[...]).copyToPasteboard()
+      let block = StructuredText.CodeBlockProxy(content[content.startIndex..<content.endIndex])
+      block.copyToPasteboard()
 
       #expect(pasteboard.string == code)
       #expect(!pasteboard.types.contains(UTType.html.identifier))
