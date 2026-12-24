@@ -55,11 +55,7 @@
 
     @Test
     func linkAndSelectionWorkAfterLayoutIsRestored() throws {
-      let url = try #require(
-        Bundle.module.url(
-          forResource: "Fixtures/TextSelectionModel/two-paragraphs-bidi", withExtension: "json"))
-      let layouts = try JSONDecoder().decode(
-        CodableTextLayoutCollection.self, from: Data(contentsOf: url))
+      let layouts = try documentLayouts()
       let model = TextSelectionModel(layoutCollection: layouts)
       model.setLayoutCollection(EmptyTextLayoutCollection())
       model.setLayoutCollection(layouts)
@@ -88,6 +84,27 @@
 
     #if os(iOS)
       @Test @MainActor
+      func uiTextInputFromEmptyDocumentToFirstSelection() throws {
+        let model = TextSelectionModel()
+        let input = UITextInteractionView(
+          model: model, exclusionRects: [],
+          openURL: OpenURLAction { _ in .handled })
+
+        // UIKit can ask for offsets before SwiftUI delivers any text fragments.
+        let beginning = input.beginningOfDocument
+        #expect(input.offset(from: beginning, to: input.endOfDocument) == 0)
+        #expect(input.position(from: beginning, offset: 0) == nil)
+
+        // The same input must be able to select "sample" in "This is a sample..." immediately.
+        model.setLayoutCollection(try documentLayouts())
+        let start = try #require(input.position(from: input.beginningOfDocument, offset: 10))
+        let end = try #require(input.position(from: start, offset: 6))
+        let range = try #require(input.textRange(from: start, to: end))
+        #expect(input.offset(from: start, to: end) == 6)
+        #expect(input.text(in: range) == "sample")
+      }
+
+      @Test @MainActor
       func uiTextInputQueriesRetainedPositionsAfterReset() throws {
         let model = try TextSelectionModel(fixtureName: "two-paragraphs-bidi")
         let input = UITextInteractionView(
@@ -106,5 +123,13 @@
         #expect(input.text(in: range) == "")
       }
     #endif
+
+    private func documentLayouts() throws -> CodableTextLayoutCollection {
+      let url = try #require(
+        Bundle.module.url(
+          forResource: "Fixtures/TextSelectionModel/two-paragraphs-bidi", withExtension: "json"))
+      return try JSONDecoder().decode(
+        CodableTextLayoutCollection.self, from: Data(contentsOf: url))
+    }
   }
 #endif
