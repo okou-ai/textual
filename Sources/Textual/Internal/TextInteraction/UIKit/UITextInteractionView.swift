@@ -74,11 +74,13 @@
       let attributedText = model.attributedText(in: selectedRange)
       let formatter = Formatter(attributedText)
 
+      // Readers can choose either representation. Declare UTF-8 in both to avoid charset guessing.
+      let html = "<meta charset=\"utf-8\">" + formatter.html()
       UIPasteboard.general.setItems(
         [
           [
-            UTType.plainText.identifier: formatter.plainText(),
-            UTType.html.identifier: formatter.html(),
+            UTType.utf8PlainText.identifier: Data(formatter.plainText().utf8),
+            UTType.html.identifier: Data(html.utf8),
           ]
         ]
       )

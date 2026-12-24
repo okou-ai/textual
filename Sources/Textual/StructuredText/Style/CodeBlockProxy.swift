@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 extension StructuredText {
   /// A proxy for a rendered code block that custom code block styles can use.
@@ -12,7 +11,7 @@ extension StructuredText {
 
     /// Copies the code block contents to the system pasteboard.
     ///
-    /// Textual writes both a plain-text and an HTML representation when possible.
+    /// UIKit copies the literal code as plain text. AppKit also provides HTML.
     @available(tvOS, unavailable)
     @available(watchOS, unavailable)
     public func copyToPasteboard() {
@@ -24,15 +23,7 @@ extension StructuredText {
         pasteboard.setString(formatter.plainText(), forType: .string)
         pasteboard.setString(formatter.html(), forType: .html)
       #elseif TEXTUAL_ENABLE_TEXT_SELECTION && canImport(UIKit)
-        let formatter = Formatter(AttributedString(content))
-        UIPasteboard.general.setItems(
-          [
-            [
-              UTType.plainText.identifier: formatter.plainText(),
-              UTType.html.identifier: formatter.html(),
-            ]
-          ]
-        )
+        UIPasteboard.general.string = String(content.characters)
       #endif
     }
   }
